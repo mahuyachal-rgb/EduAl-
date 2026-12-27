@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduAI - All in One AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#151d32;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#91a4ff}
+.hero{text-align:center;padding:35px 15px}
+.hero h1{font-size:32px}
+.hero p{color:#b5c0d8}
+.container{max-width:900px;margin:auto;padding:15px}
+input,textarea,select{width:100%;padding:14px;margin:8px 0;background:#18233b;color:white;border:1px solid #46516c;border-radius:10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#151d32;padding:18px 10px;border:1px solid #34415e;border-radius:14px;text-align:center;cursor:pointer}
+.card:hover{border-color:#91a4ff}
+.card span{font-size:30px}
+.card h3{font-size:15px}
+.card p{font-size:12px;color:#b5c0d8}
+button{background:#687cf0;color:white;padding:13px;border:0;border-radius:9px;font-size:15px;cursor:pointer}
+button:active{opacity:.8}
+.tool{display:none;background:#151d32;padding:18px;border-radius:14px;margin-top:20px}
+.tool button{margin-top:8px}
+.result{white-space:pre-wrap;background:#202c45;padding:14px;border-radius:10px;margin-top:12px;min-height:45px}
+footer{text-align:center;padding:25px;color:#9ca9c4}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">✨ EduAI</div>
+<div>My AI Workspace</div>
+</header>
+
+<section class="hero">
+<h1>Welcome to EduAI</h1>
+<p>Your All-in-One AI Learning Assistant</p>
+</section>
+
+<main class="container">
+<input id="search" placeholder="Search AI tools..." oninput="filterTools()">
+
+<h2>Explore AI Tools</h2>
+<div class="grid" id="grid">
+<div class="card" onclick="openTool('chat')"><span>🤖</span><h3>AI Chat</h3><p>Ask your questions</p></div>
+<div class="card" onclick="openTool('study')"><span>📚</span><h3>Study Assistant</h3><p>Learn new topics</p></div>
+<div class="card" onclick="openTool('write')"><span>✍️</span><h3>Writing Assistant</h3><p>Writing support</p></div>
+<div class="card" onclick="openTool('translate')"><span>🌐</span><h3>Translator</h3><p>Language support</p></div>
+<div class="card" onclick="openTool('quiz')"><span>📝</span><h3>Quiz Maker</h3><p>Create practice questions</p></div>
+<div class="card" onclick="openTool('ideas')"><span>💡</span><h3>Idea Generator</h3><p>Find new ideas</p></div>
+</div>
+
+<section class="tool" id="tool">
+<h2 id="toolTitle">AI Tool</h2>
+<textarea id="question" rows="4" placeholder="এখানে তোমার প্রশ্ন বা বিষয় লেখো..."></textarea>
+<button onclick="generate()">Generate</button>
+<div class="result" id="result">তোমার উত্তর এখানে দেখা যাবে।</div>
+<button onclick="closeTool()" style="background:#39445c">Close</button>
+</section>
+</main>
+
+<footer>© 2026 EduAI | Learn • Create • Explore</footer>
+
+<script>
+let currentTool='chat';
+
+const titles={
+chat:'🤖 AI Chat',
+study:'📚 Study Assistant',
+write:'✍️ Writing Assistant',
+translate:'🌐 Translator',
+quiz:'📝 Quiz Maker',
+ideas:'💡 Idea Generator'
+};
+
+function openTool(name){
+currentTool=name;
+document.getElementById('toolTitle').innerText=titles[name];
+document.getElementById('tool').style.display='block';
+document.getElementById('result').innerText='এখানে ফলাফল দেখা যাবে।';
+document.getElementById('tool').scrollIntoView({behavior:'smooth'});
+}
+
+function closeTool(){
+document.getElementById('tool').style.display='none';
+}
+
+function generate(){
+let q=document.getElementById('question').value.trim();
+let r=document.getElementById('result');
+if(!q){r.innerText='প্রথমে কিছু লিখুন।';return;}
+
+let messages={
+chat:'তোমার প্রশ্ন: '+q+'\n\nAI Chat-এর জন্য AI সংযোগ যুক্ত করতে হবে।',
+study:'পড়াশোনার বিষয়: '+q+'\n\nএটি Study Assistant-এর ডেমো। AI সংযোগের পর বিস্তারিত পড়ার নোট তৈরি হবে।',
+write:'লেখার বিষয়: '+q+'\n\nWriting Assistant প্রস্তুত। AI সংযোগের পর লেখা তৈরি হবে।',
+translate:'অনুবাদের জন্য লেখা: '+q+'\n\nTranslator-এর জন্য অনুবাদ পরিষেবা যুক্ত করতে হবে।',
+quiz:'বিষয়: '+q+'\n\nAI সংযোগের পর এই বিষয়ের কুইজ তৈরি হবে।',
+ideas:'তোমার বিষয়: '+q+'\n\nAI সংযোগের পর নতুন আইডিয়া তৈরি হবে।'
+};
+r.innerText=messages[currentTool];
+}
+
+function filterTools(){
+let value=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.card').forEach(card=>{
+card.style.display=card.innerText.toLowerCase().includes(value)?'block':'none';
+});
+}
+</script>
+</body>
+</html>
