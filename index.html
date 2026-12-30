@@ -14,7 +14,7 @@ header{padding:18px;background:#151d32;display:flex;justify-content:space-betwee
 .hero h1{font-size:32px}
 .hero p{color:#b5c0d8}
 .container{max-width:900px;margin:auto;padding:15px}
-input,textarea,select{width:100%;padding:14px;margin:8px 0;background:#18233b;color:white;border:1px solid #46516c;border-radius:10px;font-size:16px}
+input,textarea{width:100%;padding:14px;margin:8px 0;background:#18233b;color:white;border:1px solid #46516c;border-radius:10px;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .card{background:#151d32;padding:18px 10px;border:1px solid #34415e;border-radius:14px;text-align:center;cursor:pointer}
 .card:hover{border-color:#91a4ff}
@@ -26,6 +26,12 @@ button:active{opacity:.8}
 .tool{display:none;background:#151d32;padding:18px;border-radius:14px;margin-top:20px}
 .tool button{margin-top:8px}
 .result{white-space:pre-wrap;background:#202c45;padding:14px;border-radius:10px;margin-top:12px;min-height:45px}
+.calc-display{font-size:27px;text-align:right;min-height:65px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.calc-grid button{font-size:20px;padding:17px 5px}
+.operator{background:#394b78}
+.clear{background:#a33d55}
+.equal{background:#687cf0}
 footer{text-align:center;padding:25px;color:#9ca9c4}
 @media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
@@ -43,8 +49,8 @@ footer{text-align:center;padding:25px;color:#9ca9c4}
 
 <main class="container">
 <input id="search" placeholder="Search AI tools..." oninput="filterTools()">
-
 <h2>Explore AI Tools</h2>
+
 <div class="grid" id="grid">
 <div class="card" onclick="openTool('chat')"><span>🤖</span><h3>AI Chat</h3><p>Ask your questions</p></div>
 <div class="card" onclick="openTool('study')"><span>📚</span><h3>Study Assistant</h3><p>Learn new topics</p></div>
@@ -52,13 +58,44 @@ footer{text-align:center;padding:25px;color:#9ca9c4}
 <div class="card" onclick="openTool('translate')"><span>🌐</span><h3>Translator</h3><p>Language support</p></div>
 <div class="card" onclick="openTool('quiz')"><span>📝</span><h3>Quiz Maker</h3><p>Create practice questions</p></div>
 <div class="card" onclick="openTool('ideas')"><span>💡</span><h3>Idea Generator</h3><p>Find new ideas</p></div>
+<div class="card" onclick="openTool('calculator')"><span>🧮</span><h3>Calculator</h3><p>Calculate easily</p></div>
 </div>
 
 <section class="tool" id="tool">
 <h2 id="toolTitle">AI Tool</h2>
+
+<div id="normalTool">
 <textarea id="question" rows="4" placeholder="এখানে তোমার প্রশ্ন বা বিষয় লেখো..."></textarea>
 <button onclick="generate()">Generate</button>
 <div class="result" id="result">তোমার উত্তর এখানে দেখা যাবে।</div>
+</div>
+
+<div id="calculator" style="display:none">
+<input id="calcDisplay" class="calc-display" value="0" readonly>
+<div class="calc-grid">
+<button class="clear" onclick="clearCalc()">C</button>
+<button class="operator" onclick="calcAdd('%')">%</button>
+<button class="operator" onclick="calcBack()">⌫</button>
+<button class="operator" onclick="calcAdd('/')">÷</button>
+<button onclick="calcAdd('7')">7</button>
+<button onclick="calcAdd('8')">8</button>
+<button onclick="calcAdd('9')">9</button>
+<button class="operator" onclick="calcAdd('*')">×</button>
+<button onclick="calcAdd('4')">4</button>
+<button onclick="calcAdd('5')">5</button>
+<button onclick="calcAdd('6')">6</button>
+<button class="operator" onclick="calcAdd('-')">−</button>
+<button onclick="calcAdd('1')">1</button>
+<button onclick="calcAdd('2')">2</button>
+<button onclick="calcAdd('3')">3</button>
+<button class="operator" onclick="calcAdd('+')">+</button>
+<button onclick="calcAdd('0')">0</button>
+<button onclick="calcAdd('00')">00</button>
+<button onclick="calcAdd('.')">.</button>
+<button class="equal" onclick="calcResult()">=</button>
+</div>
+</div>
+
 <button onclick="closeTool()" style="background:#39445c">Close</button>
 </section>
 </main>
@@ -67,49 +104,76 @@ footer{text-align:center;padding:25px;color:#9ca9c4}
 
 <script>
 let currentTool='chat';
-
 const titles={
 chat:'🤖 AI Chat',
 study:'📚 Study Assistant',
 write:'✍️ Writing Assistant',
 translate:'🌐 Translator',
 quiz:'📝 Quiz Maker',
-ideas:'💡 Idea Generator'
+ideas:'💡 Idea Generator',
+calculator:'🧮 Calculator'
 };
 
 function openTool(name){
 currentTool=name;
 document.getElementById('toolTitle').innerText=titles[name];
 document.getElementById('tool').style.display='block';
+document.getElementById('normalTool').style.display=name==='calculator'?'none':'block';
+document.getElementById('calculator').style.display=name==='calculator'?'block':'none';
 document.getElementById('result').innerText='এখানে ফলাফল দেখা যাবে।';
 document.getElementById('tool').scrollIntoView({behavior:'smooth'});
 }
-
 function closeTool(){
 document.getElementById('tool').style.display='none';
 }
-
 function generate(){
 let q=document.getElementById('question').value.trim();
 let r=document.getElementById('result');
 if(!q){r.innerText='প্রথমে কিছু লিখুন।';return;}
-
 let messages={
-chat:'তোমার প্রশ্ন: '+q+'\n\nAI Chat-এর জন্য AI সংযোগ যুক্ত করতে হবে।',
-study:'পড়াশোনার বিষয়: '+q+'\n\nএটি Study Assistant-এর ডেমো। AI সংযোগের পর বিস্তারিত পড়ার নোট তৈরি হবে।',
-write:'লেখার বিষয়: '+q+'\n\nWriting Assistant প্রস্তুত। AI সংযোগের পর লেখা তৈরি হবে।',
-translate:'অনুবাদের জন্য লেখা: '+q+'\n\nTranslator-এর জন্য অনুবাদ পরিষেবা যুক্ত করতে হবে।',
-quiz:'বিষয়: '+q+'\n\nAI সংযোগের পর এই বিষয়ের কুইজ তৈরি হবে।',
-ideas:'তোমার বিষয়: '+q+'\n\nAI সংযোগের পর নতুন আইডিয়া তৈরি হবে।'
+chat:'তোমার প্রশ্ন: '+q+'\n\nAI সংযোগ যুক্ত করলে উত্তর পাওয়া যাবে।',
+study:'পড়াশোনার বিষয়: '+q+'\n\nStudy Assistant-এর ডেমো।',
+write:'লেখার বিষয়: '+q+'\n\nWriting Assistant-এর ডেমো।',
+translate:'অনুবাদের জন্য লেখা: '+q+'\n\nTranslator-এর ডেমো।',
+quiz:'বিষয়: '+q+'\n\nQuiz Maker-এর ডেমো।',
+ideas:'তোমার বিষয়: '+q+'\n\nIdea Generator-এর ডেমো।'
 };
 r.innerText=messages[currentTool];
 }
-
 function filterTools(){
 let value=document.getElementById('search').value.toLowerCase();
 document.querySelectorAll('.card').forEach(card=>{
 card.style.display=card.innerText.toLowerCase().includes(value)?'block':'none';
 });
+}
+
+let calcExpression='';
+function updateCalc(){
+document.getElementById('calcDisplay').value=calcExpression||'0';
+}
+function calcAdd(value){
+calcExpression+=value;
+updateCalc();
+}
+function clearCalc(){
+calcExpression='';
+updateCalc();
+}
+function calcBack(){
+calcExpression=calcExpression.slice(0,-1);
+updateCalc();
+}
+function calcResult(){
+try{
+if(!calcExpression||!/^[0-9+\-*/%.() ]+$/.test(calcExpression))throw Error();
+let result=Function('"use strict";return ('+calcExpression+')')();
+if(!Number.isFinite(result))throw Error();
+calcExpression=String(Number(result.toFixed(10)));
+updateCalc();
+}catch(e){
+document.getElementById('calcDisplay').value='ভুল হিসাব';
+calcExpression='';
+}
 }
 </script>
 </body>
